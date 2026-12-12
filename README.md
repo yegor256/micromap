@@ -66,23 +66,23 @@ while the numbers below 1.0 demonstrate a loss for it.
 <!-- benchmark -->
 | | 2 | 4 | 8 | 16 | 32 | 64 | 128 |
 | --- | --: | --: | --: | --: | --: | --: | --: |
-| `flurry::HashMap` | 435.91 | 114.30 | 30.46 | 30.61 | 14.01 | 7.63 | 2.67 |
-| `hashbrown::HashMap` | 31.71 | 11.71 | 3.65 | 3.52 | 1.31 | 0.68 | 0.21 |
-| `heapless::LinearMap` | 1.01 | 1.79 | 0.68 | 1.20 | 0.98 | 1.07 | 0.88 |
-| `indexmap::IndexMap` | 25.03 | 17.36 | 5.84 | 5.93 | 2.76 | 1.57 | 0.53 |
-| `linear_map::LinearMap` | 1.94 | 1.84 | 0.87 | 0.98 | 0.83 | 1.19 | 1.02 |
-| `linked_hash_map::LinkedHashMap` | 38.31 | 22.19 | 7.52 | 7.36 | 3.16 | 1.94 | 0.71 |
-| `litemap::LiteMap` | 1.91 | 2.72 | 3.76 | 5.69 | 2.32 | 1.45 | 0.59 |
+| `flurry::HashMap` | 331.70 | 92.14 | 34.28 | 17.19 | 9.88 | 3.65 | 2.58 |
+| `hashbrown::HashMap` | 22.81 | 10.11 | 4.63 | 2.39 | 1.23 | 0.41 | 0.28 |
+| `heapless::LinearMap` | 0.99 | 1.46 | 0.90 | 1.10 | 0.93 | 0.71 | 1.05 |
+| `indexmap::IndexMap` | 15.96 | 13.45 | 6.68 | 3.47 | 2.01 | 0.79 | 0.55 |
+| `linear_map::LinearMap` | 1.36 | 1.50 | 1.08 | 0.94 | 0.89 | 0.83 | 0.97 |
+| `linked_hash_map::LinkedHashMap` | 24.29 | 15.37 | 7.43 | 4.06 | 2.30 | 0.85 | 0.60 |
+| `litemap::LiteMap` | 1.35 | 2.31 | 2.31 | 2.26 | 1.73 | 0.83 | 0.66 |
 | `micromap::Map` 👍 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| `nohash_hasher::BuildNoHashHasher` | 29.84 | 12.36 | 3.86 | 2.86 | 1.23 | 0.68 | 0.25 |
-| `rustc_hash::FxHashMap` | 29.65 | 12.26 | 3.67 | 3.15 | 1.07 | 0.56 | 0.21 |
-| `std::collections::BTreeMap` | 27.76 | 17.78 | 6.43 | 7.25 | 3.01 | 1.79 | 0.68 |
-| `std::collections::HashMap` | 31.64 | 15.84 | 5.09 | 5.16 | 2.51 | 1.36 | 0.48 |
-| `tinymap::array_map::ArrayMap` | 4.02 | 5.25 | 2.67 | 5.50 | 5.19 | 6.45 | 4.84 |
+| `nohash_hasher::BuildNoHashHasher` | 23.20 | 10.38 | 4.89 | 2.06 | 1.11 | 0.43 | 0.30 |
+| `rustc_hash::FxHashMap` | 22.84 | 10.29 | 4.65 | 2.08 | 1.02 | 0.35 | 0.24 |
+| `std::collections::BTreeMap` | 23.96 | 10.50 | 5.13 | 3.74 | 2.47 | 0.96 | 0.77 |
+| `std::collections::HashMap` | 22.99 | 12.32 | 6.56 | 3.14 | 1.75 | 0.65 | 0.45 |
+| `tinymap::array_map::ArrayMap` | 3.22 | 4.26 | 3.73 | 3.67 | 5.33 | 4.47 | 6.09 |
 
-The experiment [was performed][action] on 03-11-2026.
+The experiment [was performed][action] on 12-12-2026.
 There were 1000000 repetitions.
-The entire benchmark took 191s.
+The entire benchmark took 239s.
 Uname: 'Linux'.
 
 <!-- benchmark -->
