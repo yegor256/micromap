@@ -69,9 +69,17 @@ where
 
 impl<K, V> Drop for Drain<'_, K, V> {
     fn drop(&mut self) {
-        for pair in &mut self.iter {
-            unsafe { pair.assume_init_drop() };
-        }
+        let remaining = core::mem::take(&mut self.iter).into_slice();
+        let pairs = core::ptr::slice_from_raw_parts_mut(
+            remaining.as_mut_ptr().cast::<(K, V)>(),
+            remaining.len(),
+        );
+        // SAFETY: `remaining` is exactly the part of the map's array that was
+        // not yielded by `next()` yet, so every slot in it holds an initialized
+        // `(K, V)`; the taken iterator is empty, thus nothing can read them
+        // again. Unlike dropping the slots one by one in a loop, slice drop
+        // glue keeps destroying the tail if one destructor panics.
+        unsafe { core::ptr::drop_in_place(pairs) };
     }
 }
 
@@ -124,6 +132,64 @@ mod tests {
         assert_eq!(drain.next(), Some(('a', 97)));
         // Three elements left for Drop
         drop(drain);
+    }
+
+    #[test]
+    fn drops_all_pairs_when_one_panics() {
+        use std::cell::Cell;
+        use std::panic::{catch_unwind, AssertUnwindSafe};
+        use std::rc::Rc;
+        struct Probe(bool, Rc<Cell<usize>>);
+        impl Drop for Probe {
+            fn drop(&mut self) {
+                self.1.set(self.1.get() + 1);
+                if self.0 {
+                    panic!("the first drained value panics");
+                }
+            }
+        }
+        let drops = Rc::new(Cell::new(0));
+        let mut map: Map<u8, Probe, 2> = Map::new();
+        map.insert(0, Probe(true, Rc::clone(&drops)));
+        map.insert(1, Probe(false, Rc::clone(&drops)));
+        let drained = catch_unwind(AssertUnwindSafe(|| drop(map.drain())));
+        assert!(drained.is_err());
+        assert!(map.is_empty());
+        drop(map);
+        assert_eq!(drops.get(), 2);
+    }
+
+    #[test]
+    fn drops_remaining_pairs_after_partial_drain() {
+        use std::cell::Cell;
+        use std::panic::{catch_unwind, AssertUnwindSafe};
+        use std::rc::Rc;
+        struct Probe(bool, Rc<Cell<usize>>);
+        impl Drop for Probe {
+            fn drop(&mut self) {
+                self.1.set(self.1.get() + 1);
+                if self.0 {
+                    panic!("the first remaining value panics");
+                }
+            }
+        }
+        let drops = Rc::new(Cell::new(0));
+        let mut map: Map<u8, Probe, 3> = Map::new();
+        map.insert(0, Probe(false, Rc::clone(&drops)));
+        map.insert(1, Probe(true, Rc::clone(&drops)));
+        map.insert(2, Probe(false, Rc::clone(&drops)));
+        let mut drain = map.drain();
+        let held = drain.next().expect("the first pair");
+        assert_eq!(drops.get(), 0);
+        let drained = catch_unwind(AssertUnwindSafe(|| drop(drain)));
+        assert!(drained.is_err());
+        // Both pairs left in the iterator are destroyed, even though the first
+        // of them panics while being dropped.
+        assert_eq!(drops.get(), 2);
+        // The pair yielded by next() is still alive, and it is dropped here,
+        // exactly once, by the caller.
+        drop(held);
+        assert_eq!(drops.get(), 3);
     }
 
     #[test]
