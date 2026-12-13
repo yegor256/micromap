@@ -872,9 +872,9 @@ dependencies = [
 
 [[package]]
 name = "tinymap"
-version = "0.4.0"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "606a25fa775ecddf21f83f373a0724423f364b5aaacac14f0cce4cf4c976ff43"
+checksum = "a6f66efa0f15daa9fa5505c7cda6c079754892d18fc133f87c440f8e0926e6ca"
 dependencies = [
  "tinyvec",
 ]
