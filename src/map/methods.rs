@@ -78,13 +78,16 @@ impl<K, V, const N: usize> Map<K, V, N> {
         // the map counting already dropped pairs (they would be dropped again
         // during unwinding, e.g. by the `Drop` impl of the map). This is what
         // `Vec::clear()` does.
+        // The loop used to stop at the first panicking `Drop`, which stranded
+        // every pair after it: `len` was already zero, so the map's own `Drop`
+        // never reached them. Slice drop glue drops the tail while it unwinds.
         let len = self.len;
         self.len = 0;
-        for i in 0..len {
-            // SAFETY: all these indices were below `len` before the reset above,
-            // so all pairs there were initialized.
-            unsafe { self.item_drop(i) };
-        }
+        let initialized =
+            core::ptr::slice_from_raw_parts_mut(self.pairs.as_mut_ptr().cast::<(K, V)>(), len);
+        // SAFETY: exactly the old prefix `0..len` holds initialized pairs, and
+        // the map no longer counts any of them.
+        unsafe { core::ptr::drop_in_place(initialized) };
     }
 
     /// Retains only the elements specified by the predicate.
@@ -1013,10 +1016,41 @@ mod tests {
         assert!(caught.is_err(), "clear() must panic in the armed Drop");
         assert_eq!(
             drops.load(Ordering::SeqCst),
-            2,
-            "no pair may be dropped twice"
+            3,
+            "every pair is dropped once, including the one after the panic"
         );
         assert_eq!(m.len(), 0, "len must be reset even when a Drop panics");
+        drop(m);
+        assert_eq!(
+            drops.load(Ordering::SeqCst),
+            3,
+            "dropping the emptied map must not drop anything again"
+        );
+    }
+
+    /// #470: a panicking `Drop` in the middle of `clear()` must not strand the
+    /// pairs after it. Slice drop glue destroys the tail while it unwinds.
+    #[test]
+    fn clear_drops_the_rest_after_a_drop_panics() {
+        let drops = Arc::new(AtomicUsize::new(0));
+        let mut m: Map<u8, Bomb, 2> = Map::new();
+        for (i, armed) in [(0_u8, true), (1_u8, false)] {
+            m.insert(
+                i,
+                Bomb {
+                    drops: Arc::clone(&drops),
+                    armed,
+                },
+            );
+        }
+        let caught = catch_unwind(AssertUnwindSafe(|| m.clear()));
+        assert!(caught.is_err(), "clear() must panic in the armed Drop");
+        assert_eq!(
+            drops.load(Ordering::SeqCst),
+            2,
+            "the pair after the panic may not leak"
+        );
+        assert!(m.is_empty(), "len must be reset even when a Drop panics");
         drop(m);
         assert_eq!(
             drops.load(Ordering::SeqCst),
