@@ -20,6 +20,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: stable
+      - run: python3 tests/rebuild_benchmark.py
       - run: cargo test --all-features -- --show-output
       - run: cargo test --release --all-features -- --show-output
       - run: cargo fmt --check
