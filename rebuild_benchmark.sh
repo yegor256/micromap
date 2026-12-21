@@ -5,8 +5,12 @@
 set -x
 set -e
 
-rm -rf src/bin
+if [ -e src/bin/benchmark.rs ] || [ -L src/bin/benchmark.rs ]; then
+    echo 'Cannot rebuild benchmark because src/bin/benchmark.rs already exists' >&2
+    exit 1
+fi
 mkdir -p src/bin
+trap 'rm -f src/bin/benchmark.rs' EXIT
 cp tests/benchmark.rs src/bin/benchmark.rs
 
 sed -E -i 's/\[dev-dependencies\]//g' Cargo.toml
@@ -22,7 +26,7 @@ SECONDS=0
 for capacity in ${capacities}; do
     sed -E -i "s/CAPACITY: usize = [0-9]+/CAPACITY: usize = ${capacity}/g" \
         src/bin/benchmark.rs
-    cargo build --release
+    cargo build --release --bin benchmark
     ./target/release/benchmark "${cycles}" > "target/benchmark/${capacity}.out"
 done
 
@@ -94,4 +98,3 @@ perl -e '
 '
 
 git restore Cargo.toml
-rm -rf src/bin
