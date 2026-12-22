@@ -10,7 +10,9 @@ if [ -e src/bin/benchmark.rs ] || [ -L src/bin/benchmark.rs ]; then
     exit 1
 fi
 mkdir -p src/bin
-trap 'rm -f src/bin/benchmark.rs' EXIT
+manifest=$(mktemp)
+cp Cargo.toml "$manifest"
+trap 'cp "$manifest" Cargo.toml; rm -f "$manifest" src/bin/benchmark.rs' EXIT
 cp tests/benchmark.rs src/bin/benchmark.rs
 
 sed -E -i 's/\[dev-dependencies\]//g' Cargo.toml
@@ -96,5 +98,3 @@ perl -e '
     print $w join($sep, @p);
     close($w);
 '
-
-git restore Cargo.toml
