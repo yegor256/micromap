@@ -47,21 +47,27 @@ pub fn insert_benchmark(c: &mut Criterion) {
     });
     c.bench_function("insert_different", |b| {
         const CAP: usize = 64;
-        let mut m: Map<usize, u64, CAP> = Map::new();
-        b.iter(|| {
-            for i in 0..CAP {
-                black_box(m.insert(i, 256));
-            }
-        });
+        b.iter_batched(
+            Map::<usize, u64, CAP>::new,
+            |mut m| {
+                for i in 0..CAP {
+                    black_box(m.insert(i, 256));
+                }
+            },
+            criterion::BatchSize::SmallInput,
+        );
     });
     c.bench_function("insert_different_ignore_return", |b| {
         const CAP: usize = 64;
-        let mut m: Map<usize, u64, CAP> = Map::new();
-        b.iter(|| {
-            for i in 0..CAP {
-                let _ = m.insert(i, 256);
-            }
-        });
+        b.iter_batched(
+            Map::<usize, u64, CAP>::new,
+            |mut m| {
+                for i in 0..CAP {
+                    let _ = m.insert(i, 256);
+                }
+            },
+            criterion::BatchSize::SmallInput,
+        );
     });
     c.bench_function("insert_and_remove", |b| {
         const CAP: usize = 64;
