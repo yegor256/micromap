@@ -21,6 +21,7 @@ micromap="micromap::Map"
 capacities="2 4 8 16 32 64 128"
 cycles=1000000
 first=$(echo "${capacities}" | cut -f1 -d' ')
+benchmark="${CARGO_TARGET_DIR:-target}/release/benchmark"
 
 rm -rf target/benchmark
 mkdir -p target/benchmark
@@ -29,7 +30,11 @@ for capacity in ${capacities}; do
     sed -E -i "s/CAPACITY: usize = [0-9]+/CAPACITY: usize = ${capacity}/g" \
         src/bin/benchmark.rs
     cargo build --release --bin benchmark
-    ./target/release/benchmark "${cycles}" > "target/benchmark/${capacity}.out"
+    if [ ! -f "${benchmark}" ]; then
+        echo "Benchmark binary not found at ${benchmark}" >&2
+        exit 1
+    fi
+    "${benchmark}" "${cycles}" > "target/benchmark/${capacity}.out"
 done
 
 {
