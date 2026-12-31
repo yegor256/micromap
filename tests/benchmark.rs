@@ -13,12 +13,12 @@ macro_rules! eval {
         for _ in 0..$total {
             $map.clear();
             let _ = $map.insert(0, 42);
-            for i in 1..$capacity - 1 {
+            for i in 1..$capacity {
                 let _ = $map.insert(i as u32, i as i64);
                 let v = std::hint::black_box(*$map.get(&(i as u32)).unwrap());
                 assert_eq!(v, i as i64);
             }
-            for i in 1..$capacity - 1 {
+            for i in 1..$capacity {
                 // for [`indexmap::IndexMap`]`, no logic changes. (or use .swap_remove(key))
                 #[allow(deprecated)]
                 $map.remove(&(i as u32));
