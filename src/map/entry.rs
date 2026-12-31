@@ -126,6 +126,10 @@ impl<'a, K: PartialEq, V, const N: usize> Entry<'a, K, V, N> {
     /// *map.entry("poneyland").or_insert(10) *= 2;
     /// assert_eq!(map["poneyland"], 6);
     /// ```
+    ///
+    /// # Panics
+    /// It may panic if the entry is vacant and there are too many pairs in the
+    /// map already to insert another new one.
     #[inline]
     pub fn or_insert(self, default: V) -> &'a mut V {
         match self {
@@ -146,6 +150,10 @@ impl<'a, K: PartialEq, V, const N: usize> Entry<'a, K, V, N> {
     /// map.entry("poneyland").or_insert_with(|| value);
     /// assert_eq!(map["poneyland"], "hoho");
     /// ```
+    ///
+    /// # Panics
+    /// It may panic if the entry is vacant and there are too many pairs in the
+    /// map already to insert another new one.
     #[inline]
     pub fn or_insert_with<F: FnOnce() -> V>(self, default: F) -> &'a mut V {
         match self {
@@ -171,6 +179,10 @@ impl<'a, K: PartialEq, V, const N: usize> Entry<'a, K, V, N> {
     /// map.entry("poneyland").or_insert_with_key(|key| key.chars().count());
     /// assert_eq!(map["poneyland"], 9);
     /// ```
+    ///
+    /// # Panics
+    /// It may panic if the entry is vacant and there are too many pairs in the
+    /// map already to insert another new one.
     #[inline]
     pub fn or_insert_with_key<F: FnOnce(&K) -> V>(self, default: F) -> &'a mut V {
         match self {
@@ -191,6 +203,10 @@ impl<'a, K: PartialEq, V, const N: usize> Entry<'a, K, V, N> {
     /// let entry = map.entry("poneyland").insert_entry("hoho".to_string());
     /// assert_eq!(entry.key(), &"poneyland");
     /// ```
+    ///
+    /// # Panics
+    /// It may panic if the entry is vacant and there are too many pairs in the
+    /// map already to insert another new one. An occupied entry never panics.
     #[inline]
     pub fn insert_entry(self, value: V) -> OccupiedEntry<'a, K, V, N> {
         match self {
@@ -214,6 +230,10 @@ impl<'a, K: PartialEq, V: Default, const N: usize> Entry<'a, K, V, N> {
     /// map.entry("poneyland").or_default();
     /// assert_eq!(map["poneyland"], None);
     /// ```
+    ///
+    /// # Panics
+    /// It may panic if the entry is vacant and there are too many pairs in the
+    /// map already to insert another new one.
     #[inline]
     pub fn or_default(self) -> &'a mut V {
         match self {
@@ -415,6 +435,10 @@ impl<'a, K: PartialEq, V, const N: usize> VacantEntry<'a, K, V, N> {
     /// }
     /// assert_eq!(map["poneyland"], 37);
     /// ```
+    ///
+    /// # Panics
+    /// It may panic if there are too many pairs in the map already to insert
+    /// another new one.
     #[inline]
     pub fn insert(self, value: V) -> &'a mut V {
         let (index, _) = self.table.insert_ii(self.key, value, false);
@@ -434,6 +458,10 @@ impl<'a, K: PartialEq, V, const N: usize> VacantEntry<'a, K, V, N> {
     /// }
     /// assert_eq!(map["poneyland"], 37);
     /// ```
+    ///
+    /// # Panics
+    /// It may panic if there are too many pairs in the map already to insert
+    /// another new one.
     #[inline]
     pub fn insert_entry(self, value: V) -> OccupiedEntry<'a, K, V, N> {
         let (i, pair) = self.table.insert_ii(self.key, value, false);
@@ -501,5 +529,21 @@ mod tests {
         }
         let occupied_entry = m.entry('e').insert_entry(b'e');
         assert_eq!(occupied_entry.get(), &b'e');
+    }
+
+    #[test]
+    #[should_panic]
+    fn or_insert_panics_when_map_is_full() {
+        let mut m: Map<u8, u8, 1> = Map::new();
+        m.insert(1, 1);
+        let _ = m.entry(2).or_insert(2);
+    }
+
+    #[test]
+    #[should_panic]
+    fn insert_entry_panics_when_map_is_full() {
+        let mut m: Map<u8, u8, 1> = Map::new();
+        m.insert(1, 1);
+        let _ = m.entry(2).insert_entry(2);
     }
 }
