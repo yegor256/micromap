@@ -56,7 +56,7 @@ impl<K, V, const N: usize> Map<K, V, N> {
     /// let map: Map<&str, i32, 10> = Map::with_capacity(20); // panic here
     /// assert_eq!(map.capacity(), 10); // unreachable line
     /// ```
-    #[deprecated(note = "Please use `new()` instead.")]
+    #[deprecated(since = "0.0.0", note = "Please use `new()` instead.")]
     #[inline]
     #[must_use]
     pub fn with_capacity(capacity: usize) -> Self {

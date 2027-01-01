@@ -392,11 +392,7 @@ impl<T: PartialEq, const N: usize> Set<T, N> {
     #[inline]
     #[must_use]
     pub fn is_subset<const M: usize>(&self, other: &'_ Set<T, M>) -> bool {
-        if self.len() <= other.len() {
-            self.iter().all(|v| other.contains(v))
-        } else {
-            false
-        }
+        self.len() <= other.len() && self.iter().all(|v| other.contains(v))
     }
 
     /// Returns `true` if the set is a superset of another,
