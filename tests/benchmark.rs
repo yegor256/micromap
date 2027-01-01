@@ -170,6 +170,58 @@ pub fn benchmark_and_print() {
     println!("Total gain: {:.2}, loss: {:.2}", total_gain, total_loss);
 }
 
+#[derive(Default)]
+struct Recorder {
+    events: Vec<(&'static str, u32)>,
+    entries: HashMap<u32, i64>,
+}
+
+impl Recorder {
+    fn touches(&self, key: u32) -> Vec<&'static str> {
+        self.events
+            .iter()
+            .filter(|(_, k)| *k == key)
+            .map(|(op, _)| *op)
+            .collect()
+    }
+}
+
+impl Recorder {
+    fn clear(&mut self) {
+        self.entries.clear();
+    }
+
+    fn insert(&mut self, key: u32, value: i64) -> Option<i64> {
+        self.events.push(("insert", key));
+        self.entries.insert(key, value)
+    }
+
+    fn get(&mut self, key: &u32) -> Option<&i64> {
+        self.events.push(("get", *key));
+        self.entries.get(key)
+    }
+
+    fn remove(&mut self, key: &u32) -> Option<i64> {
+        self.events.push(("remove", *key));
+        self.entries.remove(key)
+    }
+
+    fn iter(&self) -> std::collections::hash_map::Iter<'_, u32, i64> {
+        self.entries.iter()
+    }
+}
+
+#[test]
+fn eval_touches_key_one_at_capacity_two() {
+    let mut map = Recorder::default();
+    eval!(map, 1, 2);
+    assert_eq!(
+        map.touches(1),
+        vec!["insert", "get", "remove"],
+        "Key 1 must be inserted, looked up, and removed in that order at capacity 2"
+    );
+}
+
 pub fn main() {
     let args: Vec<String> = env::args().collect();
     let times = benchmark(args.get(1).unwrap().parse::<usize>().unwrap());
