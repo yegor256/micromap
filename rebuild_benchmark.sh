@@ -28,8 +28,8 @@ SECONDS=0
 for capacity in ${capacities}; do
     sed -E -i "s/CAPACITY: usize = [0-9]+/CAPACITY: usize = ${capacity}/g" \
         src/bin/benchmark.rs
-    cargo build --release --bin benchmark
-    ./target/release/benchmark "${cycles}" > "target/benchmark/${capacity}.out"
+    cargo run --release --bin benchmark -- "${cycles}" \
+        > "target/benchmark/${capacity}.out"
 done
 
 {
