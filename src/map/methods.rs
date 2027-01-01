@@ -653,12 +653,6 @@ mod internal {
             self.pairs.get_unchecked(i).assume_init_read()
         }
 
-        /// Internal function to get access to the element in the internal array and drop it.
-        #[inline]
-        pub(crate) unsafe fn item_drop(&mut self, i: usize) {
-            self.pairs.get_unchecked_mut(i).assume_init_drop();
-        }
-
         /// Internal function to write key and value to the element in the internal array.
         #[inline]
         pub(crate) unsafe fn item_write(&mut self, i: usize, val: (K, V)) {
